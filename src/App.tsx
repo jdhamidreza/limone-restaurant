@@ -1,12 +1,17 @@
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { useMemo, useState } from 'react'
 import type { Booking, BookingInput } from './types/booking'
-import { BookingForm } from './components/BookingForm'
-import { BookingSummary } from './components/BookingSummary'
-import { Hero } from './components/Hero'
 import { Navigation } from './components/Navigation'
 import { AppFooter } from './components/AppFooter'
 import { useAvailableTimes } from './hooks/useAvailableTimes'
 import { submitReservation } from './services/reservations'
+import { HomePage } from './pages/HomePage'
+import { MenuPage } from './pages/MenuPage'
+import { AboutPage } from './pages/AboutPage'
+import { ReservePage } from './pages/ReservePage'
+import { RegisterPage } from './pages/RegisterPage'
+import { LoginPage } from './pages/LoginPage'
+import { ScrollToHash } from './components/ScrollToHash'
 
 const today = new Date().toISOString().split('T')[0]
 
@@ -24,30 +29,37 @@ function App() {
   const heroKeyFact = useMemo(() => `${times.length || 'No'} slots open for ${selectedDate}`, [times, selectedDate])
 
   return (
-    <div className="app-shell">
-      <Navigation />
-      <Hero />
+    <BrowserRouter>
+      <ScrollToHash />
+      <div className="app-shell">
+        <Navigation />
 
-      <main className="dashboard" aria-live="polite">
-        <section className="availability-banner" aria-live="polite">
-          <p>{heroKeyFact}</p>
-          {error && <p className="field-error">{error}</p>}
-        </section>
-
-        <div className="layout-grid">
-          <BookingForm
-            availableTimes={times}
-            isLoadingTimes={isLoading}
-            date={selectedDate}
-            onDateChange={setSelectedDate}
-            onSubmitBooking={handleSubmit}
+        <Routes>
+          <Route path="/" element={<HomePage heroKeyFact={heroKeyFact} error={error} />} />
+          <Route path="/menu" element={<MenuPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route
+            path="/reserve"
+            element={
+              <ReservePage
+                heroKeyFact={heroKeyFact}
+                bookings={bookings}
+                times={times}
+                isLoadingTimes={isLoading}
+                error={error}
+                selectedDate={selectedDate}
+                onDateChange={setSelectedDate}
+                onSubmitBooking={handleSubmit}
+              />
+            }
           />
-          <BookingSummary bookings={bookings} />
-        </div>
-      </main>
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/login" element={<LoginPage />} />
+        </Routes>
 
-      <AppFooter />
-    </div>
+        <AppFooter />
+      </div>
+    </BrowserRouter>
   )
 }
 
